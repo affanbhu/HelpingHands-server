@@ -1,4 +1,4 @@
-import { MongoClient } from "mongodb";
+import { MongoClient, Db } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
 
@@ -6,18 +6,36 @@ if (!uri) {
   throw new Error("MONGODB_URI is missing from environment variables");
 }
 
+const dbName = process.env.DB_NAME || "helpinghands";
+
 const client = new MongoClient(uri);
 
-export async function connectDB() {
-  await client.connect();
+let database: Db | null = null;
+let connectionPromise: Promise<Db> | null = null;
 
-  const database = client.db("helpinghands");
+export async function connectDB(): Promise<Db> {
+  if (database) {
+    return database;
+  }
 
-  await database.command({ ping: 1 });
+  if (!connectionPromise) {
+    connectionPromise = (async () => {
+      await client.connect();
 
-  console.log("MongoDB connected successfully!");
+      const db = client.db(dbName);
+      await db.command({ ping: 1 });
 
-  return database;
+      database = db;
+      console.log("MongoDB connected successfully!");
+
+      return db;
+    })().catch((error) => {
+      connectionPromise = null;
+      throw error;
+    });
+  }
+
+  return connectionPromise;
 }
 
 export { client };

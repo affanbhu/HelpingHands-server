@@ -1,24 +1,23 @@
-import { Request, Response, NextFunction } from "express";
-import jwt, { JwtPayload } from "jsonwebtoken";
+import type { Request, Response, NextFunction } from "express";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: {
-        email: string;
-      };
-    }
-  }
-}
+const AUTH_BASE_URL = (
+  process.env.BETTER_AUTH_URL || "http://localhost:5001"
+).replace(/\/+$/, "");
 
-export function verifyToken(
+const JWKS = createRemoteJWKSet(
+  new URL(`${AUTH_BASE_URL}/api/auth/jwks`)
+);
+
+export async function verifyToken(
   req: Request,
   res: Response,
   next: NextFunction
-): void {
+): Promise<void> {
   const authHeader = req.headers.authorization;
+
   const token = authHeader?.startsWith("Bearer ")
-    ? authHeader.split(" ")[1]
+    ? authHeader.slice(7).trim()
     : undefined;
 
   if (!token) {
@@ -29,20 +28,18 @@ export function verifyToken(
     return;
   }
 
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret) {
-    res.status(500).json({
-      success: false,
-      message: "Authentication configuration is missing.",
-    });
-    return;
-  }
-
   try {
-    const decoded = jwt.verify(token, secret) as JwtPayload;
+    const { payload } = await jwtVerify(token, JWKS, {
+      issuer: AUTH_BASE_URL,
+      audience: AUTH_BASE_URL,
+    });
 
-    if (typeof decoded.email !== "string" || !decoded.email.trim()) {
+    if (
+      typeof payload.sub !== "string" ||
+      !payload.sub.trim() ||
+      typeof payload.email !== "string" ||
+      !payload.email.trim()
+    ) {
       res.status(401).json({
         success: false,
         message: "Invalid authentication token.",
@@ -50,7 +47,10 @@ export function verifyToken(
       return;
     }
 
-    req.user = { email: decoded.email };
+    req.user = {
+      email: payload.email,
+    };
+
     next();
   } catch {
     res.status(401).json({

@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
-import { connectDB } from "../config/db";
-import { Event } from "../types/event";
+import { connectDB } from "../config/db.js";
+import { Event } from "../types/event.js";
 
 interface JoinedEvent {
   _id?: ObjectId;

@@ -5,17 +5,32 @@ import {
   createNewEvent,
   getEventDetails,
   joinEventController,
-} from "../controllers/event.controller";
-import { verifyToken } from "../middleware/auth.middleware";
+} from "../controllers/event.controller.js";
+import {
+  getMyEvents,
+  updateMyEvent,
+  deleteMyEvent,
+} from "../controllers/event-management.controller.js";
+import { verifyToken } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
+// Public event routes
 router.get("/", getAllUpcomingEvents);
 router.get("/home", getHomeEvents);
+
+// Authenticated event-management routes
+router.get("/mine", verifyToken, getMyEvents);
+router.patch("/:id", verifyToken, updateMyEvent);
+router.delete("/:id", verifyToken, deleteMyEvent);
+
+// Event participation
 router.post("/:id/join", verifyToken, joinEventController);
+
+// Event details
 router.get("/:id", getEventDetails);
 
-// Only authenticated users can create events.
+// Event creation
 router.post("/", verifyToken, createNewEvent);
 
 export default router;

@@ -1,13 +1,25 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import { connectDB } from "./config/db";
-import eventRoutes from "./routes/event.routes";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./lib/auth.js";
+import { connectDB } from "./config/db.js";
+import eventRoutes from "./routes/event.routes.js";
+import uploadRoutes from "./routes/upload.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
+
+// Better Auth must run before express.json().
+app.all("/api/auth/*splat", toNodeHandler(auth));
+
 app.use(express.json());
 
 // Health check
@@ -20,6 +32,7 @@ app.get("/", (_req, res) => {
 
 // Event API routes
 app.use("/api/events", eventRoutes);
+app.use("/api/uploads", uploadRoutes);
 
 async function startServer() {
   try {

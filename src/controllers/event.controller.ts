@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import {
   getUpcomingEvents,
   getRecentUpcomingEvents,
-} from "../services/event.service";
+} from "../services/event.service.js";
 
 export async function getAllUpcomingEvents(
   _req: Request,
@@ -48,7 +48,7 @@ export async function getHomeEvents(
   }
 }
 
-import { createEvent, getEventById } from "../services/event.service";
+import { createEvent, getEventById } from "../services/event.service.js";
 
 export async function createNewEvent(
   req: Request,
@@ -153,7 +153,7 @@ export async function getEventDetails(
   }
 }
 
-import { joinEvent } from "../services/join.service";
+import { joinEvent } from "../services/join.service.js";
 
 export async function joinEventController(
   req: Request,
