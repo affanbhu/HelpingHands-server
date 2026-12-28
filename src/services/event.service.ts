@@ -1,4 +1,4 @@
-import { Collection } from "mongodb";
+import { Collection, ObjectId } from "mongodb";
 import { connectDB } from "../config/db";
 import { Event } from "../types/event";
 
@@ -34,4 +34,15 @@ export async function createEvent(
   const result = await events.insertOne(eventData as Event);
 
   return result.insertedId.toString();
+}
+
+
+export async function getEventById(id: string): Promise<Event | null> {
+  if (!ObjectId.isValid(id)) {
+    return null;
+  }
+
+  const events = await getEventsCollection();
+
+  return events.findOne({ _id: new ObjectId(id) }) as Promise<Event | null>;
 }

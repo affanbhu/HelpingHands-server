@@ -48,7 +48,7 @@ export async function getHomeEvents(
   }
 }
 
-import { createEvent } from "../services/event.service";
+import { createEvent, getEventById } from "../services/event.service";
 
 export async function createNewEvent(
   req: Request,
@@ -119,6 +119,36 @@ export async function createNewEvent(
     res.status(500).json({
       success: false,
       message: "Failed to create event.",
+    });
+  }
+}
+
+
+export async function getEventDetails(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    const event = await getEventById(req.params.id as string);
+
+    if (!event) {
+      res.status(404).json({
+        success: false,
+        message: "Event not found.",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      data: event,
+    });
+  } catch (error) {
+    console.error("Error retrieving event:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve event.",
     });
   }
 }
