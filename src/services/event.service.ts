@@ -25,3 +25,13 @@ export async function getRecentUpcomingEvents(): Promise<Event[]> {
     .limit(6)
     .toArray();
 }
+
+export async function createEvent(
+  eventData: Omit<Event, "_id">
+): Promise<string> {
+  const events = await getEventsCollection();
+
+  const result = await events.insertOne(eventData as Event);
+
+  return result.insertedId.toString();
+}
