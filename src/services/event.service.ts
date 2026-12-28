@@ -1,0 +1,27 @@
+import { Collection } from "mongodb";
+import { connectDB } from "../config/db";
+import { Event } from "../types/event";
+
+async function getEventsCollection(): Promise<Collection<Event>> {
+  const db = await connectDB();
+  return db.collection<Event>("events");
+}
+
+export async function getUpcomingEvents(): Promise<Event[]> {
+  const events = await getEventsCollection();
+
+  return events
+    .find({ eventDate: { $gt: new Date() } })
+    .sort({ eventDate: 1 })
+    .toArray();
+}
+
+export async function getRecentUpcomingEvents(): Promise<Event[]> {
+  const events = await getEventsCollection();
+
+  return events
+    .find({ eventDate: { $gt: new Date() } })
+    .sort({ createdAt: -1 })
+    .limit(6)
+    .toArray();
+}
