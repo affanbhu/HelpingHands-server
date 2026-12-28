@@ -152,3 +152,53 @@ export async function getEventDetails(
     });
   }
 }
+
+import { joinEvent } from "../services/join.service";
+
+export async function joinEventController(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    const result = await joinEvent(
+      req.params.id as string,
+      req.user!.email
+    );
+
+    if (result === "invalid-event-id") {
+      res.status(400).json({
+        success: false,
+        message: "Invalid event ID.",
+      });
+      return;
+    }
+
+    if (result === "event-not-found") {
+      res.status(404).json({
+        success: false,
+        message: "Upcoming event not found.",
+      });
+      return;
+    }
+
+    if (result === "already-joined") {
+      res.status(409).json({
+        success: false,
+        message: "You have already joined this event.",
+      });
+      return;
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "You joined the event successfully!",
+    });
+  } catch (error) {
+    console.error("Join event error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to join event.",
+    });
+  }
+}
