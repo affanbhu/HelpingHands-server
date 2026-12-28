@@ -2,19 +2,16 @@ import { Router } from "express";
 import {
   getAllUpcomingEvents,
   getHomeEvents,
+  createNewEvent,
 } from "../controllers/event.controller";
+import { verifyToken } from "../middleware/auth.middleware";
 
 const router = Router();
 
-// Get all upcoming events
 router.get("/", getAllUpcomingEvents);
-
-// Get six recent upcoming events for homepage
 router.get("/home", getHomeEvents);
 
+// Only authenticated users can create events.
+router.post("/", verifyToken, createNewEvent);
+
 export default router;
-
-// Create a new event
-import { createNewEvent } from "../controllers/event.controller";
-
-router.post("/", createNewEvent);

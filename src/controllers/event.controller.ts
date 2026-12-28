@@ -62,7 +62,6 @@ export async function createNewEvent(
       thumbnailUrl,
       location,
       eventDate,
-      creatorEmail,
     } = req.body;
 
     if (
@@ -71,8 +70,7 @@ export async function createNewEvent(
       !eventType?.trim() ||
       !thumbnailUrl?.trim() ||
       !location?.trim() ||
-      !eventDate ||
-      !creatorEmail?.trim()
+      !eventDate
     ) {
       res.status(400).json({
         success: false,
@@ -103,7 +101,7 @@ export async function createNewEvent(
       thumbnailUrl: thumbnailUrl.trim(),
       location: location.trim(),
       eventDate: parsedDate,
-      creatorEmail: creatorEmail.trim(),
+      creatorEmail: req.user!.email,
       createdAt: now,
       updatedAt: now,
     };
