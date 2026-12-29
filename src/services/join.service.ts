@@ -66,3 +66,28 @@ export async function joinEvent(
     throw error;
   }
 }
+
+export async function getJoinedEventsByUser(userEmail: string) {
+  const db = await connectDB();
+
+  return db.collection<JoinedEvent>("joinedEvents").aggregate([
+    { $match: { userEmail } },
+    {
+      $lookup: {
+        from: "events",
+        localField: "eventId",
+        foreignField: "_id",
+        as: "event",
+      },
+    },
+    { $unwind: "$event" },
+    {
+      $replaceRoot: {
+        newRoot: {
+          $mergeObjects: ["$event", { joinedAt: "$joinedAt" }],
+        },
+      },
+    },
+    { $sort: { eventDate: 1 } },
+  ]).toArray();
+}

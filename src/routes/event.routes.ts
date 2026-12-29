@@ -12,6 +12,7 @@ import {
   deleteMyEvent,
 } from "../controllers/event-management.controller.js";
 import { verifyToken } from "../middleware/auth.middleware.js";
+import { getMyJoinedEvents } from "../controllers/joined-event.controller.js";
 
 const router = Router();
 
@@ -21,6 +22,7 @@ router.get("/home", getHomeEvents);
 
 // Authenticated event-management routes
 router.get("/mine", verifyToken, getMyEvents);
+router.get("/joined", verifyToken, getMyJoinedEvents);
 router.patch("/:id", verifyToken, updateMyEvent);
 router.delete("/:id", verifyToken, deleteMyEvent);
 
