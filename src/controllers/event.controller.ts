@@ -56,31 +56,104 @@ export async function createNewEvent(
   res: Response
 ): Promise<void> {
   try {
-    const {
-      title,
-      description,
-      eventType,
-      thumbnailUrl,
-      location,
-      eventDate,
-    } = req.body;
-
     if (
-      !title?.trim() ||
-      !description?.trim() ||
-      !eventType?.trim() ||
-      !thumbnailUrl?.trim() ||
-      !location?.trim() ||
-      !eventDate
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
     ) {
       res.status(400).json({
         success: false,
-        message: "All event fields are required.",
+        message: "A valid event object is required.",
       });
       return;
     }
 
-    const parsedDate = new Date(eventDate);
+    const body = req.body as Record<string, unknown>;
+    const fields = [
+      "title",
+      "description",
+      "eventType",
+      "thumbnailUrl",
+      "location",
+    ] as const;
+
+    for (const field of fields) {
+      if (
+        typeof body[field] !== "string" ||
+        !body[field].trim()
+      ) {
+        res.status(400).json({
+          success: false,
+          message: `${field} must be a non-empty string.`,
+        });
+        return;
+      }
+    }
+
+    const title = (body.title as string).trim();
+    const description = (body.description as string).trim();
+    const eventType = (body.eventType as string).trim();
+    const thumbnailUrl = (body.thumbnailUrl as string).trim();
+    const location = (body.location as string).trim();
+
+    if (
+      title.length > 120 ||
+      description.length > 5000 ||
+      eventType.length > 60 ||
+      thumbnailUrl.length > 2048 ||
+      location.length > 250
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "One or more event fields exceed the allowed length.",
+      });
+      return;
+    }
+
+    const allowedEventTypes = [
+      "Food Distribution",
+      "Tree Plantation",
+      "Community Cleanup",
+      "Blood Donation",
+      "Clothing Drive",
+      "Education Support",
+      "Other",
+    ];
+
+    if (!allowedEventTypes.includes(eventType)) {
+      res.status(400).json({
+        success: false,
+        message: "Please select a valid event type.",
+      });
+      return;
+    }
+
+    try {
+      const imageUrl = new URL(thumbnailUrl);
+
+      if (!["http:", "https:"].includes(imageUrl.protocol)) {
+        throw new Error("Unsupported URL protocol.");
+      }
+    } catch {
+      res.status(400).json({
+        success: false,
+        message: "Please provide a valid HTTP or HTTPS thumbnail URL.",
+      });
+      return;
+    }
+
+    if (
+      typeof body.eventDate !== "string" ||
+      !body.eventDate.trim()
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Please provide a valid event date.",
+      });
+      return;
+    }
+
+    const parsedDate = new Date(body.eventDate);
 
     if (
       Number.isNaN(parsedDate.getTime()) ||
@@ -96,11 +169,11 @@ export async function createNewEvent(
     const now = new Date();
 
     const newEvent = {
-      title: title.trim(),
-      description: description.trim(),
-      eventType: eventType.trim(),
-      thumbnailUrl: thumbnailUrl.trim(),
-      location: location.trim(),
+      title,
+      description,
+      eventType,
+      thumbnailUrl,
+      location,
       eventDate: parsedDate,
       creatorEmail: getUserEmail(req),
       createdAt: now,
@@ -123,7 +196,6 @@ export async function createNewEvent(
     });
   }
 }
-
 
 export async function getEventDetails(
   req: Request,
