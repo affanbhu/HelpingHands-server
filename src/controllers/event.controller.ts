@@ -1,3 +1,4 @@
+import { getUserEmail } from "../types/authenticated-request.js";
 import { Request, Response } from "express";
 import {
   getUpcomingEvents,
@@ -101,7 +102,7 @@ export async function createNewEvent(
       thumbnailUrl: thumbnailUrl.trim(),
       location: location.trim(),
       eventDate: parsedDate,
-      creatorEmail: req.user!.email,
+      creatorEmail: getUserEmail(req),
       createdAt: now,
       updatedAt: now,
     };
@@ -162,7 +163,7 @@ export async function joinEventController(
   try {
     const result = await joinEvent(
       req.params.id as string,
-      req.user!.email
+      getUserEmail(req)
     );
 
     if (result === "invalid-event-id") {

@@ -1,3 +1,4 @@
+import { getUserEmail } from "../types/authenticated-request.js";
 import type { Request, Response } from "express";
 import { getJoinedEventsByUser } from "../services/join.service.js";
 
@@ -6,7 +7,7 @@ export async function getMyJoinedEvents(
   res: Response
 ): Promise<void> {
   try {
-    const events = await getJoinedEventsByUser(req.user!.email);
+    const events = await getJoinedEventsByUser(getUserEmail(req));
 
     res.status(200).json({
       success: true,

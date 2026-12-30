@@ -47,7 +47,7 @@ export async function verifyToken(
       return;
     }
 
-    req.user = {
+    (req as Request & { user?: { email: string } }).user = {
       email: payload.email,
     };
 

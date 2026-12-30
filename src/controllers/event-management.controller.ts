@@ -1,3 +1,4 @@
+import { getUserEmail } from "../types/authenticated-request.js";
 import type { Request, Response } from "express";
 import {
   getEventsByCreator,
@@ -109,7 +110,7 @@ export async function getMyEvents(
   res: Response
 ): Promise<void> {
   try {
-    const events = await getEventsByCreator(req.user!.email);
+    const events = await getEventsByCreator(getUserEmail(req));
 
     res.status(200).json({
       success: true,
@@ -143,7 +144,7 @@ export async function updateMyEvent(
 
     const event = await updateEventByCreator(
       req.params.id as string,
-      req.user!.email,
+      getUserEmail(req),
       validation.updates
     );
 
@@ -177,7 +178,7 @@ export async function deleteMyEvent(
   try {
     const deleted = await deleteEventByCreator(
       req.params.id as string,
-      req.user!.email
+      getUserEmail(req)
     );
 
     if (!deleted) {
