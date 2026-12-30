@@ -21,7 +21,7 @@ export async function getRecentUpcomingEvents(): Promise<Event[]> {
 
   return events
     .find({ eventDate: { $gt: new Date() } })
-    .sort({ createdAt: -1 })
+    .sort({ eventDate: 1 })
     .limit(6)
     .toArray();
 }
