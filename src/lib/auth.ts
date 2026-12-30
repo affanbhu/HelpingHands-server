@@ -33,5 +33,6 @@ export const auth = betterAuth({
   trustedOrigins: [
     "http://localhost:3000",
     "http://localhost:5001",
+    "https://helping-hands-client-eight.vercel.app",
   ],
 });

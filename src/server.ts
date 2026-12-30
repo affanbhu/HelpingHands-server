@@ -12,7 +12,10 @@ const PORT = process.env.PORT || 5001;
 
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: [
+      "http://localhost:3000",
+      "https://helping-hands-client-eight.vercel.app",
+    ],
     credentials: true,
   })
 );
