@@ -78,6 +78,21 @@ function validateEventUpdates(
     const trimmed = value.trim();
 
     if (
+      field === "eventType" &&
+      ![
+        "Food Distribution",
+        "Tree Plantation",
+        "Community Cleanup",
+        "Blood Donation",
+        "Clothing Drive",
+        "Education Support",
+        "Other",
+      ].includes(trimmed)
+    ) {
+      return { error: "Please select a valid event type." };
+    }
+
+    if (
       (field === "title" && trimmed.length > 120) ||
       (field === "description" && trimmed.length > 5000) ||
       (field === "eventType" && trimmed.length > 60) ||
